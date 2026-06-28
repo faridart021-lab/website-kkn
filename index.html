@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar Anggota KKN</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --muted:#9fb0d0;
+      --text:#eaf1ff;
+      --accent:#4f8cff;
+      --accent2:#31d6c6;
+      --danger:#ff5c7a;
+      --border:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:linear-gradient(180deg, var(--bg), #070b14);
+      color:var(--text);
+    }
+    header{
+      padding:24px 16px 8px;
+      text-align:center;
+    }
+    header h1{
+      margin:0;
+      font-size:clamp(20px, 3vw, 30px);
+      letter-spacing:.2px;
+    }
+    header p{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .wrap{max-width:1050px; margin:0 auto; padding:14px 16px 40px;}
+
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .left{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+
+    label{font-size:13px; color:var(--muted); display:block; margin-bottom:6px;}
+    .field{min-width:220px;}
+    input[type="text"], input[type="tel"], input[type="number"], select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.15);
+      color:var(--text);
+      outline:none;
+    }
+
+
+    input::placeholder{color:rgba(234,241,255,.45)}
+
+    button{
+      border:none;
+      padding:11px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      background:rgba(79,140,255,.18);
+      color:var(--text);
+      border:1px solid rgba(79,140,255,.35);
+      transition:.15s transform, .15s background;
+      font-weight:600;
+    }
+    button:hover{transform:translateY(-1px); background:rgba(79,140,255,.25)}
+    button.secondary{
+      background:rgba(49,214,198,.14);
+      border-color:rgba(49,214,198,.35);
+    }
+    button.secondary:hover{background:rgba(49,214,198,.22)}
+
+    .table-wrap{
+      margin-top:14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:16px;
+      overflow:auto;
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:980px;
+    }
+    thead th{
+      position:sticky; top:0;
+      background:rgba(17,26,46,.95);
+      backdrop-filter: blur(6px);
+      text-align:left;
+      padding:12px 12px;
+      font-size:16px;
+      color:#cfe0ff;
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+      z-index:2;
+    }
+    tbody td{
+      padding:16px 16px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      vertical-align:top;
+      font-size:22px;
+    }
+    tbody tr:last-child td{border-bottom:none}
+
+    .cell-input{
+      width:100%;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.12);
+      color:var(--text);
+      outline:none;
+    }
+    .cell-input:focus{
+      border-color:rgba(79,140,255,.6);
+      box-shadow:0 0 0 3px rgba(79,140,255,.2);
+    }
+
+    .note{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    /* Print */
+    @media print{
+      body{background:#fff; color:#000}
+      header, .toolbar, .note{display:none !important}
+      .wrap{padding:0; max-width:none}
+      .table-wrap{border:none; border-radius:0; overflow:visible}
+      table{min-width:0}
+      thead th{position:static; background:#f4f6ff; color:#000}
+      tbody td{border-bottom:1px solid #ddd}
+      .no-print{display:none}
+      .cell-input{border:none; background:transparent; padding:0; box-shadow:none}
+      select{border:none; background:transparent; padding:0}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Daftar Anggota KKN</h1>
+    <p>Template 30 anggota — isi Nama, NIM, No HP, Kelas, dan Posisi (dropdown). Bisa langsung dicetak.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar no-print">
+      <div class="left">
+        <div class="field">
+          <label for="q">Cari (Nama / NIM / Kelas / Posisi)</label>
+          <input id="q" type="text" placeholder="Ketik kata kunci..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="right" style="display:flex; gap:10px; align-items:flex-end;">
+        <button id="btnReset" class="secondary" type="button">Reset Template</button>
+        <button id="btnPrint" type="button">Cetak</button>
+        <button id="btnExportExcel" type="button">Export Excel</button>
+        <label class="btn" style="display:inline-flex; align-items:center; justify-content:center;">
+          <input id="fileImportExcel" type="file" accept=".xlsx,.xls" style="display:none;" />
+          <span style="cursor:pointer; padding:11px 14px; border-radius:12px; border:1px solid rgba(79,140,255,.35); background:rgba(79,140,255,.18);">Import Excel</span>
+
+        </label>
+      </div>
+    </div>
+
+
+<div class="table-wrap">
+      <table aria-label="Daftar Anggota KKN">
+        <thead>
+          <tr>
+            <th style="width:60px;">No</th>
+            <th style="min-width:260px;">Nama</th>
+            <th style="width:150px;">NIM</th>
+            <th style="width:190px;">Posisi</th>
+            <th style="width:260px;">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <!-- rows injected -->
+        </tbody>
+      </table>
+    </div>
+
+
+    <div class="note no-print">
+      Tip: Simpan otomatis belum diaktifkan. Jika ingin menyimpan permanen, gunakan fitur bookmark/backup atau saya bisa tambahkan tombol “Simpan ke file JSON/Excel”.
+    </div>
+  </div>
+
+  <style>
+    .keterangan-menu{margin-top:8px;}
+  </style>
+
+  <script>
+    const POSISI_OPTIONS = [
+      'Ketua',
+      'Sekretaris',
+      'Bendahara',
+      'Koordinator Lapangan',
+      'Anggota'
+    ];
+
+    // Data template (30 orang) — bisa Anda edit langsung di tabel.
+    const DEFAULT_TEMPLATES_30 = [
+      { nama: 'GILANG APRIANTO', nim: '24061034', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'ARTRIAN YOZA', nim: '24061063', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'HILDAN ABDILLAH RAIHAN', nim: '24061035', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'RAHMAD EKO PRABOWO', nim: '24061013', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'RAYHAN RASYID', nim: '24061014', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'ALFIAN SUKRA HADI', nim: '24061028', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'ALDO', nim: '24061027', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'SITI AISYAH', nim: '24061043', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'LIBNA AULIA DZIKRA', nim: '24061039', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'PUTRI DZIKRA', nim: '24061056', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'REZI PUTRI FADIRMAN', nim: '24061041', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'SUKMA NURUL FITRI', nim: '24061045', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'LOUREN MEYVIRA UTAMI', nim: '24061007', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'ADILLA SRI HARDI', nim: '24061002', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'ZIKRAL HAMDI', nim: '24061060', nohp: '', kelas: 'PENDIDIKAN TEKNIK BANGUNAN', posisi: 'Anggota' },
+      { nama: 'M.FARID', nim: '24350074', nohp: '', kelas: 'TEKNOLOGI REKAYASA SISTEM ELEKTRONIKA', posisi: 'Anggota' },
+      { nama: 'MUHAMMAD TAUFIQ HIDAYAH', nim: '24350077', nohp: '', kelas: 'TEKNOLOGI REKAYASA SISTEM ELEKTRONIKA', posisi: 'Anggota' },
+      { nama: 'BELLA MULYANI', nim: '24035049', nohp: '', kelas: 'PENDIDIKAN KIMIA', posisi: 'Anggota' },
+      { nama: 'DWI SALSABILA', nim: '24035113', nohp: '', kelas: 'PENDIDIKAN KIMIA', posisi: 'Anggota' },
+      { nama: 'MUTIA RAHMA EKA PUTRI', nim: '24035120', nohp: '', kelas: 'PENDIDIKAN KIMIA', posisi: 'Anggota' },
+      { nama: 'WENI RADIANTI', nim: '24035102', nohp: '', kelas: 'PENDIDIKAN KIMIA', posisi: 'Anggota' },
+      { nama: 'ZAHRA KHAIRANI', nim: '24035105', nohp: '', kelas: 'PENDIDIKAN KIMIA', posisi: 'Anggota' },
+      { nama: 'ILHAM RUWANDA', nim: '24060085', nohp: '', kelas: 'EKONOMI PEMBANGUNAN', posisi: 'Anggota' },
+      { nama: 'MUTIARA MULYA', nim: '24129255', nohp: '', kelas: 'PENDIDIKAN GURU SEKOLAH DASAR', posisi: 'Anggota' },
+      { nama: 'RIFKI KURNIAWAN', nim: '24042224', nohp: '', kelas: 'ILMU ADMINISTRASI NEGARA', posisi: 'Anggota' },
+      { nama: 'GILVANA SALSABILA', nim: '24129234', nohp: '', kelas: 'PENDIDIKAN GURU SEKOLAH DASAR', posisi: 'Anggota' },
+      { nama: 'MUHAMMAD ZACKY', nim: '24027186', nohp: '', kelas: 'DESAIN KOMUNIKASI VISUAL', posisi: 'Anggota' },
+      { nama: 'TIO HADI SAPUTRA', nim: '24027140', nohp: '', kelas: 'DESAIN KOMUNIKASI VISUAL', posisi: 'Anggota' },
+      { nama: 'M.H.IHSAN', nim: '24027025', nohp: '', kelas: 'DESAIN KOMUNIKASI VISUAL', posisi: 'Anggota' },
+      { nama: 'ZAKA ALDIKA', nim: '24073091', nohp: '', kelas: 'PENDIDIKAN TEKNIK OTOMOTIF.', posisi: 'Anggota' }
+    ];
+
+
+    const STORAGE_KEY = 'kkn_anggota_30_v1';
+
+    const tbody = document.getElementById('tbody');
+    const q = document.getElementById('q');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnReset = document.getElementById('btnReset');
+
+    function makeRow(i, data){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i}</td>
+        <td><input class="cell-input" type="text" data-field="nama" placeholder="Nama" value="${escapeHtml(data.nama)}" /></td>
+        <td><input class="cell-input" type="text" data-field="nim" placeholder="NIM" value="${escapeHtml(data.nim)}" /></td>
+        
+        <td>
+          <select class="cell-input" data-field="posisi" aria-label="Posisi">
+            ${POSISI_OPTIONS.map(p => {
+              const selected = p === data.posisi ? 'selected' : '';
+              return `<option value="${escapeAttr(p)}" ${selected}>${escapeHtml(p)}</option>`;
+            }).join('')}
+          </select>
+        </td>
+        <td>
+          <button type="button" class="cell-input" data-action="openKeterangan" data-row-index="${i}" style="text-align:left; cursor:pointer;">Pilih Keterangan</button>
+
+          <div class="keterangan-menu" data-menu-for="${i}" hidden>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+              <label style="font-size:12px; margin:0; color:var(--muted);">Hadir</label>
+              <select class="cell-input" style="width:auto; min-width:120px; padding:8px 10px;" data-field="hadir">
+                ${['Ya','Tidak'].map(v => {
+                  const selected = v === (data.hadir ?? 'Tidak') ? 'selected' : '';
+                  return `<option value="${escapeAttr(v)}" ${selected}>${escapeHtml(v)}</option>`;
+                }).join('')}
+              </select>
+
+              <label style="font-size:12px; margin:0; color:var(--muted);">Absen</label>
+              <select class="cell-input" style="width:auto; min-width:120px; padding:8px 10px;" data-field="absen">
+                ${['Ya','Tidak'].map(v => {
+                  const selected = v === (data.absen ?? 'Tidak') ? 'selected' : '';
+                  return `<option value="${escapeAttr(v)}" ${selected}>${escapeHtml(v)}</option>`;
+                }).join('')}
+              </select>
+
+              <button type="button" class="cell-input" data-action="closeKeterangan" data-close-for="${i}" style="width:auto;">Simpan</button>
+
+            </div>
+          </div>
+        </td>
+      `;
+      return tr;
+    }
+
+
+    function escapeHtml(s){
+      return String(s ?? '').replace(/[&<>"]/g, (c)=>({ '&':'&amp;','<':'<','>':'>','"':'"' }[c]));
+    }
+    function escapeAttr(s){
+      return escapeHtml(s).replace(/'/g,'&#39;');
+    }
+
+    function defaultData(){
+      // Ambil data template default 30 orang (Nama, NIM, Kelas sudah terisi dari daftar Anda)
+      // No HP kosong, Posisi default 'Anggota'.
+      return DEFAULT_TEMPLATES_30.map(d => ({
+        nama: d.nama,
+        nim: d.nim,
+        nohp: d.nohp ?? '',
+        kelas: d.kelas,
+        posisi: d.posisi ?? 'Anggota'
+      }));
+    }
+
+
+    function loadData(){
+      // data dari localStorage (jika ada). Import Excel/Export Excel akan mengisi data melalui state.
+
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed) || parsed.length !== 30) return defaultData();
+
+        // Jika sebelumnya tersimpan placeholder kosong, ganti dengan default template.
+        const hasAnyFilled = parsed.some(d => (d?.nama && String(d.nama).trim() !== '') || (d?.nim && String(d.nim).trim() !== ''));
+        if(!hasAnyFilled) return defaultData();
+
+        return parsed.map((d,idx) => ({
+          nama: d?.nama ?? `Anggota ${idx+1}`,
+          nim: d?.nim ?? '',
+          nohp: d?.nohp ?? '',
+          kelas: d?.kelas ?? '',
+          posisi: POSISI_OPTIONS.includes(d?.posisi) ? d.posisi : 'Anggota'
+        }));
+      }catch{
+        return defaultData();
+      }
+    }
+
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // Paksa pakai data default daftar Anda agar langsung terisi (tidak terpengaruh localStorage lama).
+    let state = defaultData();
+
+    function render(){
+
+      tbody.innerHTML = '';
+      state.forEach((row, idx) => {
+        tbody.appendChild(makeRow(idx+1, row));
+      });
+
+      // close all menus on render
+      tbody.querySelectorAll('.keterangan-menu').forEach(m => m.hidden = true);
+
+      // Update label keterangan pada tombol perbaris
+      tbody.querySelectorAll('tr').forEach((tr, idx) => {
+        const had = state[idx]?.hadir;
+        const abs = state[idx]?.absen;
+        const al = state[idx]?.alpha;
+        const btn = tr.querySelector('[data-action="openKeterangan"]');
+        if(btn){
+          let txt = 'Pilih Keterangan';
+          if(had) txt = `Hadir: ${had}`;
+          else if(abs) txt = `Absen: ${abs}`;
+
+          btn.textContent = txt;
+        }
+      });
+    }
+
+
+    function getCurrentTableData(){
+      const rows = [];
+      const trs = tbody.querySelectorAll('tr');
+      trs.forEach((tr, idx) => {
+        const inputs = tr.querySelectorAll('[data-field]');
+        const obj = {...state[idx]};
+        inputs.forEach(el => {
+          const field = el.getAttribute('data-field');
+          if(field) obj[field] = el.value;
+        });
+        rows.push(obj);
+      });
+      return rows;
+    }
+
+    // live save
+    tbody.addEventListener('input', () => {
+      state = getCurrentTableData();
+      saveData(state);
+    });
+    tbody.addEventListener('change', () => {
+      state = getCurrentTableData();
+      saveData(state);
+    });
+
+    function applyFilter(){
+      const term = (q.value || '').trim().toLowerCase();
+      const trs = tbody.querySelectorAll('tr');
+      trs.forEach((tr, idx) => {
+        const d = state[idx];
+        const hay = `${d.nama} ${d.nim} ${d.nohp} ${d.kelas} ${d.posisi} ${d.hadir} ${d.absen} ${d.alpha}`.toLowerCase();
+        tr.style.display = term === '' || hay.includes(term) ? '' : 'none';
+      });
+    }
+
+
+    q.addEventListener('input', applyFilter);
+
+    // Keterangan menu open/close
+    tbody.addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-action="openKeterangan"]');
+      if(openBtn){
+        const tr = openBtn.closest('tr');
+        if(!tr) return;
+        const allMenus = tbody.querySelectorAll('.keterangan-menu');
+        allMenus.forEach(m => m.hidden = true);
+        const menu = openBtn.parentElement.querySelector('.keterangan-menu');
+        if(menu) menu.hidden = false;
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-action="closeKeterangan"]');
+      if(closeBtn){
+        const menu = closeBtn.closest('.keterangan-menu');
+        if(menu) menu.hidden = true;
+        // update state after user picks values
+        state = getCurrentTableData();
+        saveData(state);
+
+
+        // refresh button text for all rows
+        tbody.querySelectorAll('tr').forEach((tr, idx) => {
+          const had = state[idx]?.hadir;
+          const abs = state[idx]?.absen;
+          const btn = tr.querySelector('[data-action="openKeterangan"]');
+          if(btn){
+            let txt = 'Pilih Keterangan';
+            if(had) txt = `Hadir: ${had}`;
+            else if(abs) txt = `Absen: ${abs}`;
+            btn.textContent = txt;
+          }
+
+        });
+
+        return;
+      }
+    });
+
+    // close when clicking outside
+    document.addEventListener('click', (e) => {
+      const isInsideMenu = e.target.closest('.keterangan-menu');
+      const isOpenBtn = e.target.closest('[data-action="openKeterangan"]');
+      if(!isInsideMenu && !isOpenBtn){
+        tbody.querySelectorAll('.keterangan-menu').forEach(m => m.hidden = true);
+      }
+    });
+
+    btnPrint.addEventListener('click', () => {
+
+      // Ensure latest values are captured
+      state = getCurrentTableData();
+      saveData(state);
+      window.print();
+    });
+
+    // ===== Excel Export/Import (CSV-based, no external library) =====
+    const btnExportExcel = document.getElementById('btnExportExcel');
+    const fileImportExcel = document.getElementById('fileImportExcel');
+
+      const TABLE_FIELDS = ['nama','nim','posisi'];
+
+
+    function getCurrentState(){
+      // pastikan field keterangan hadir/absen tetap tersimpan lewat state yang sudah di-update.
+      state = getCurrentTableData();
+      saveData(state);
+      return state;
+    }
+
+    function toCSV(rows){
+      const header = ['No','Nama','NIM','Posisi','Hadir','Absen','Alpha'];
+
+      const esc = (v)=>{
+        const s = v == null ? '' : String(v);
+        // quote if needed
+        const needs = /[",\n\r\t]/.test(s);
+        const out = s.replace(/"/g,'""');
+        return needs ? `"${out}"` : out;
+      };
+
+      const data = rows.map((d,idx)=>[
+        idx+1,
+        d.nama,
+        d.nim,
+
+        d.posisi,
+        d.hadir ?? '',
+        d.absen ?? '',
+        d.alpha ?? ''
+      ]);
+
+      return [header, ...data].map(r=>r.map(esc).join(',')).join('\r\n');
+    }
+
+    function downloadTextFile(filename, text, mime){
+      const blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    if(btnExportExcel){
+      btnExportExcel.addEventListener('click', ()=>{
+        const rows = getCurrentState();
+        const csv = toCSV(rows);
+        const stamp = new Date().toISOString().slice(0,10);
+        // Excel can open CSV directly even if user picked .xlsx; name them .csv for compatibility.
+        downloadTextFile(`KKN_Anggota_30_${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+      });
+    }
+
+    if(fileImportExcel){
+      fileImportExcel.addEventListener('change', async ()=>{
+        const file = fileImportExcel.files && fileImportExcel.files[0];
+        if(!file) return;
+
+        // We parse as text expecting CSV content.
+        // If user uploads .xlsx, browser will provide binary; without a library we can't decode.
+        // So we support: .csv/.tsv; for .xlsx we'll detect UTF-8 failure and show message.
+        try{
+          const text = await file.text();
+          // Parse CSV by lines (simple)
+          const lines = text.split(/\r?\n/).filter(l=>l.trim()!=='');
+          if(lines.length < 2) throw new Error('File kosong');
+
+          // Determine separator (comma or tab)
+          const sep = lines[0].includes('\t') && !lines[0].includes(',') ? '\t' : ',';
+
+          // Basic CSV parser for quoted values
+          const parseLine = (line)=>{
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for(let i=0;i<line.length;i++){
+              const ch = line[i];
+              if(ch==='"'){
+                if(inQuotes && line[i+1]==='"'){
+                  cur += '"';
+                  i++;
+                }else{
+                  inQuotes = !inQuotes;
+                }
+              }else if(ch===sep && !inQuotes){
+                result.push(cur);
+                cur='';
+              }else{
+                cur += ch;
+              }
+            }
+            result.push(cur);
+            return result;
+          };
+
+          const headerCells = parseLine(lines[0]).map(h=>h.trim().toLowerCase());
+          const idx = (name)=>{
+            const i = headerCells.findIndex(h=>h===name);
+            return i;
+          };
+
+          // Header aliases (Excel exported CSV commonly uses these)
+          const mapHeader = {
+            'no': 0,
+            'nama': 'nama',
+            'nama anggota': 'nama',
+            'nim': 'nim',
+            'no hp': 'nohp',
+            'no hp / whatsapp': 'nohp',
+            'kelas': 'kelas',
+            'posisi': 'posisi',
+            'hadir': 'hadir',
+            'absen': 'absen',
+            'alpha': 'alpha'
+          };
+
+          const getCol = (key, fallbackKey=null)=>{
+            const candidates = [key];
+            if(fallbackKey) candidates.push(fallbackKey);
+            for(const c of candidates){
+              const k = c.toLowerCase();
+              const i = headerCells.findIndex(h=>h===k);
+              if(i>=0) return i;
+            }
+            return -1;
+          };
+
+          const cNama = getCol('nama');
+          const cNim = getCol('nim');
+          const cNoHp = getCol('no hp') >=0 ? getCol('no hp') : getCol('no hp / whatsapp');
+          const cKelas = getCol('kelas');
+          const cPosisi = getCol('posisi');
+          const cHadir = getCol('hadir');
+          const cAbsen = getCol('absen');
+          const cAlpha = getCol('alpha');
+
+          if(cNama<0 || cNim<0 || cNoHp<0 || cKelas<0 || cPosisi<0){
+            // fallback to fixed column order if header not recognized
+            // Expected order: No,Nama,NIM,No HP,Kelas,Posisi,Hadir,Absen,Alpha
+          }
+
+          const newState = defaultData();
+          const rowStart = 1;
+          const max = Math.min(30, lines.length - rowStart);
+
+          for(let i=0;i<max;i++){
+            const cells = parseLine(lines[rowStart+i]);
+            // if header recognized use mapping else fixed
+            const pick = (colFixed, colMapped)=>{
+              if(colMapped>=0 && colMapped<cells.length) return cells[colMapped];
+              if(colFixed>=0 && colFixed<cells.length) return cells[colFixed];
+              return '';
+            };
+
+            const d = newState[i];
+            d.nama = pick(1, cNama);
+            d.nim = pick(2, cNim);
+            d.nohp = pick(3, cNoHp);
+            d.kelas = pick(4, cKelas);
+            d.posisi = pick(5, cPosisi);
+
+            const hadirVal = pick(6, cHadir);
+            const absenVal = pick(7, cAbsen);
+            d.hadir = hadirVal ? hadirVal : (d.hadir ?? '');
+            d.absen = absenVal ? absenVal : (d.absen ?? '');
+            // alpha intentionally ignored in UI; keep if present in file
+            const alphaVal = pick(8, cAlpha);
+            d.alpha = alphaVal;
+          }
+
+          state = newState;
+          saveData(state);
+          render();
+          applyFilter();
+        }catch(err){
+          alert('Import Excel gagal. Format yang didukung tanpa library adalah file CSV (atau TSV) hasil export Excel.');
+          console.error(err);
+        }finally{
+          fileImportExcel.value = '';
+        }
+      });
+    }
+
+    btnReset.addEventListener('click', () => {
+
+      if(!confirm('Reset template ke data awal?')) return;
+      state = defaultData();
+      saveData(state);
+      render();
+      q.value = '';
+      applyFilter();
+    });
+
+    render();
+    applyFilter();
+  </script>
+</body>
+</html>
+
